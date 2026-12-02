@@ -1,0 +1,23 @@
+{
+  "note": "Coordinates are approximate and must be verified against imagery after the first pipeline run. Each turbidity station is sampled as a box of +/- 0.02 degrees around the point; only pixels classified as water are used.",
+  "turbidity": [
+    {"id": "pra-twifo-praso", "name": "Twifo Praso", "river": "Pra", "lat": 5.61, "lon": -1.55, "role": "mining-affected"},
+    {"id": "pra-beposo", "name": "Beposo (lower Pra)", "river": "Pra", "lat": 5.12, "lon": -1.62, "role": "mining-affected"},
+    {"id": "offin-dunkwa", "name": "Dunkwa-on-Offin", "river": "Offin", "lat": 5.96, "lon": -1.78, "role": "mining-affected"},
+    {"id": "ankobra-prestea", "name": "Prestea", "river": "Ankobra", "lat": 5.43, "lon": -2.14, "role": "mining-affected"},
+    {"id": "ankobra-mouth", "name": "Ankobra estuary (near Axim)", "river": "Ankobra", "lat": 4.90, "lon": -2.27, "role": "mining-affected"},
+    {"id": "birim-oda", "name": "Akim Oda", "river": "Birim", "lat": 5.93, "lon": -0.98, "role": "mining-affected"},
+    {"id": "volta-akosombo", "name": "Akosombo (Lake Volta)", "river": "Volta", "lat": 6.30, "lon": 0.06, "role": "reference"},
+    {"id": "densu-weija", "name": "Weija reservoir", "river": "Densu", "lat": 5.57, "lon": -0.35, "role": "reference"}
+  ],
+  "discharge": [
+    {"id": "white-volta-pwalugu", "name": "Pwalugu", "river": "White Volta", "lat": 10.58, "lon": -0.85},
+    {"id": "black-volta-bamboi", "name": "Bamboi", "river": "Black Volta", "lat": 8.15, "lon": -2.03},
+    {"id": "oti-sabari", "name": "Sabari", "river": "Oti", "lat": 9.28, "lon": 0.23},
+    {"id": "volta-akosombo-q", "name": "Below Akosombo dam", "river": "Volta", "lat": 6.25, "lon": 0.09},
+    {"id": "pra-twifo-praso-q", "name": "Twifo Praso", "river": "Pra", "lat": 5.61, "lon": -1.55},
+    {"id": "ankobra-prestea-q", "name": "Prestea", "river": "Ankobra", "lat": 5.43, "lon": -2.14},
+    {"id": "densu-nsawam", "name": "Nsawam", "river": "Densu", "lat": 5.81, "lon": -0.35},
+    {"id": "odaw-accra", "name": "Accra (Odaw basin)", "river": "Odaw", "lat": 5.57, "lon": -0.22}
+  ]
+}
