@@ -40,4 +40,4 @@ keeps water pixels, and stores the median Normalised Difference Turbidity Index 
 - [ ] Flood extent from Sentinel-1 radar and exposure (buildings, population, health facilities)
 - [ ] Preprint (see `paper/outline.md`)
 
-Data credits: Copernicus Sentinel data; Open-Meteo (CC BY 4.0); Copernicus Emergency Management Service; NASA GIBS; OpenStreetMap contributors; CARTO.
+Data credits: Copernicus Sentinel data; Open-Meteo (CC BY 4.0); Copernicus Emergency Management Service; NASA GIBS; OpenStreetMap contributors.
