@@ -11,6 +11,10 @@ on:
       years:
         description: "Years to build, space separated (empty = 2019 to this year)"
         required: false
+      overlay_only:
+        description: "Skip satellite downloads; only rebuild the overlay and statistics from saved yearly maps"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -36,6 +40,7 @@ jobs:
         env:
           BBOX: ${{ github.event.inputs.bbox }}
           YEARS: ${{ github.event.inputs.years }}
+          OVERLAY_ONLY: ${{ github.event.inputs.overlay_only }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -48,9 +53,13 @@ jobs:
             git commit -q -m "$1"
             git pull -q --rebase origin main && git push -q
           }
-          for Y in $YEARS; do
-            python pipeline/disturbance.py composite --year "$Y" $ARGS
-            save "Land class map $Y"
-          done
+          python pipeline/disturbance.py districts
+          save "Add district boundaries"
+          if [ "$OVERLAY_ONLY" != "true" ]; then
+            for Y in $YEARS; do
+              python pipeline/disturbance.py composite --year "$Y" $ARGS
+              save "Land class map $Y"
+            done
+          fi
           python pipeline/disturbance.py change $ARGS
           save "Update land disturbance overlay"

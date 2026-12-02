@@ -78,6 +78,27 @@ def filter_patches(first, pond, min_pixels=MIN_PIXELS):
     return first, likely
 
 
+def top_patches(first, likely, n=12):
+    """Largest connected likely-mining patches: size, centre, extent and years."""
+    from scipy import ndimage
+    lab, count = ndimage.label(likely, structure=np.ones((3, 3)))
+    if count == 0:
+        return []
+    sizes = np.bincount(lab.ravel())
+    sizes[0] = 0
+    objs = ndimage.find_objects(lab)
+    out = []
+    for k in np.argsort(sizes)[::-1][:n]:
+        if sizes[k] == 0:
+            break
+        rs, cs = objs[k - 1]
+        vals, cnt = np.unique(first[rs, cs][lab[rs, cs] == k], return_counts=True)
+        out.append({"pixels": int(sizes[k]), "row": (rs.start + rs.stop) / 2, "col": (cs.start + cs.stop) / 2,
+                    "rows": (rs.start, rs.stop), "cols": (cs.start, cs.stop),
+                    "year_from": int(vals.min()), "year_main": int(vals[cnt.argmax()])})
+    return out
+
+
 def year_colour(i, n):
     """Yellow (earliest) to red to magenta (latest)."""
     t = i / max(1, n - 1)
@@ -141,6 +162,59 @@ def pick_items(client, bbox, year, per_season):
     for key in sorted(groups):
         chosen += sorted(groups[key], key=lambda i: i.properties.get("eo:cloud_cover", 100))[:per_season]
     return chosen
+
+
+DISTRICT_API = "https://www.geoboundaries.org/api/current/gbOpen/GHA/ADM2/"
+DISTRICT_FALLBACK = ("https://raw.githubusercontent.com/wmgeolab/geoBoundaries/main/releaseData/gbOpen/GHA/ADM2/"
+                     "geoBoundaries-GHA-ADM2_simplified.geojson")
+
+
+def fetch_districts(args):
+    """Download Ghana district boundaries (geoBoundaries, open licence) once."""
+    import urllib.request
+    out = Path(args.districts)
+    if out.exists() and not args.force:
+        print(f"{out} exists")
+        return
+
+    def get(url):
+        req = urllib.request.Request(url, headers={"User-Agent": "ghana-watch"})
+        with urllib.request.urlopen(req, timeout=120) as r:
+            return r.read()
+
+    urls = []
+    try:
+        meta = json.loads(get(DISTRICT_API))
+        urls.append(meta.get("simplifiedGeometryGeoJSON") or meta.get("gjDownloadURL"))
+    except Exception as exc:
+        print(f"geoBoundaries API failed: {exc}")
+    urls.append(DISTRICT_FALLBACK)
+    for url in filter(None, urls):
+        try:
+            gj = json.loads(get(url))
+            feats = [{"type": "Feature", "properties": {"name": f["properties"].get("shapeName", "Unknown")},
+                      "geometry": json.loads(json.dumps(f["geometry"]), parse_float=lambda v: round(float(v), 4))}
+                     for f in gj["features"]]
+            out.write_text(json.dumps({"type": "FeatureCollection", "features": feats,
+                                       "source": "geoBoundaries (www.geoboundaries.org), gbOpen GHA ADM2"},
+                                      separators=(",", ":")))
+            print(f"wrote {out}: {len(feats)} districts from {url}")
+            return
+        except Exception as exc:
+            print(f"failed {url}: {exc}")
+    print("WARNING: no district boundaries; district statistics will be skipped")
+
+
+def district_zones(path, shape, transform):
+    """Rasterise districts onto the analysis grid. Returns (zones, names) or (None, [])."""
+    from rasterio.features import rasterize
+    from rasterio.warp import transform_geom
+    if not Path(path).exists():
+        return None, []
+    feats = json.loads(Path(path).read_text())["features"]
+    names = [f["properties"]["name"] for f in feats]
+    shapes = [(transform_geom("EPSG:4326", CRS, f["geometry"]), i) for i, f in enumerate(feats, 1)]
+    return rasterize(shapes, out_shape=shape, transform=transform, fill=0, dtype="uint16"), names
 
 
 def cache_path(cache_dir, year, bbox):
@@ -228,6 +302,44 @@ def change(args):
               "likely_mining_ha": round(float(((first == y) & likely).sum()) * ha, 1),
               "other_clearing_ha": round(float(((first == y) & ~likely).sum()) * ha, 1)} for y in years[1:]]
 
+    # ---- district table and largest sites (for the story page)
+    tr = profile["transform"]
+    valid0 = stack[0] != 0
+    zones, names = district_zones(args.districts, first.shape, tr)
+    districts = []
+    if zones is not None:
+        zf = zones.ravel()
+        n = len(names) + 1
+        monitored = np.bincount(zf, weights=valid0.ravel(), minlength=n) * ha
+        other = np.bincount(zf, weights=((first > 0) & ~likely).ravel(), minlength=n) * ha
+        by_year = {y: np.bincount(zf, weights=((first == y) & likely).ravel(), minlength=n) * ha for y in years[1:]}
+        for i, name in enumerate(names, 1):
+            if monitored[i] < 100:          # under 1 km2 inside the monitored box
+                continue
+            total = sum(by_year[y][i] for y in years[1:])
+            districts.append({"name": name, "monitored_ha": round(float(monitored[i])),
+                              "likely_mining_ha": round(float(total), 1), "other_clearing_ha": round(float(other[i]), 1),
+                              "share_pct": round(float(100 * total / monitored[i]), 2),
+                              "by_year": {str(y): round(float(by_year[y][i]), 1) for y in years[1:]}})
+        districts.sort(key=lambda d: -d["likely_mining_ha"])
+
+    from rasterio.warp import transform as warp_xy
+    sites = []
+    for rank, p in enumerate(top_patches(first, likely), 1):
+        pad = max(0, (60 - max(p["rows"][1] - p["rows"][0], p["cols"][1] - p["cols"][0])) // 2) + 8   # at least 1.2 km
+        xs = [tr.c + p["col"] * RES, tr.c + (p["cols"][0] - pad) * RES, tr.c + (p["cols"][1] + pad) * RES]
+        ys = [tr.f - p["row"] * RES, tr.f - (p["rows"][1] + pad) * RES, tr.f - (p["rows"][0] - pad) * RES]
+        lon, lat = warp_xy(CRS, "EPSG:4326", xs, ys)
+        r, c = min(int(p["row"]), first.shape[0] - 1), min(int(p["col"]), first.shape[1] - 1)
+        z = int(zones[r, c]) if zones is not None else 0
+        sites.append({"rank": rank, "lat": round(lat[0], 5), "lon": round(lon[0], 5),
+                      "area_ha": round(p["pixels"] * ha, 1), "year_from": p["year_from"], "year_main": p["year_main"],
+                      "district": names[z - 1] if z else None,
+                      "bbox": [round(lon[1], 5), round(lat[1], 5), round(lon[2], 5), round(lat[2], 5)]})
+    totals = {"likely_mining_ha": round(float(((first > 0) & likely).sum()) * ha, 1),
+              "other_clearing_ha": round(float(((first > 0) & ~likely).sum()) * ha, 1),
+              "monitored_ha": round(float(valid0.sum()) * ha)}
+
     # display raster: 0 none, 1..n year index (likely mining), 200 other clearing; halve resolution with max-pooling
     viz = np.zeros(first.shape, dtype="uint8")
     for i, y in enumerate(years[1:], 1):
@@ -266,7 +378,8 @@ def change(args):
     w, s, e, n = transform_bounds("EPSG:3857", "EPSG:4326", *mb)
     meta = {"updated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "bbox": bbox,
             "baseline": BASELINE, "years": years[1:], "bounds": [[s, w], [n, e]], "colours": colours,
-            "other_colour": "#78c8ff", "stats": stats, "latest_year_unconfirmed": True,
+            "other_colour": "#78c8ff", "stats": stats,
+            "totals": totals, "districts": districts, "sites": sites, "latest_year_unconfirmed": True,
             "method": "Vegetation in baseline year turned to year-round bare ground or water, persisting the next year; "
                       "patches under 0.4 ha removed; patches with a pond labelled likely mining. Not validated."}
     (out_dir / "disturbance.json").write_text(json.dumps(meta, indent=1))
@@ -275,7 +388,8 @@ def change(args):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("step", choices=["composite", "change"])
+    ap.add_argument("step", choices=["composite", "change", "districts"])
+    ap.add_argument("--districts", default="docs/data/districts.geojson")
     ap.add_argument("--year", type=int)
     ap.add_argument("--bbox", type=lambda s: [float(v) for v in s.split(",")], default=DEFAULT_BBOX,
                     help="west,south,east,north")
@@ -286,7 +400,9 @@ def main():
     args = ap.parse_args()
     if len(args.bbox) != 4:
         ap.error("--bbox needs four numbers")
-    if args.step == "composite":
+    if args.step == "districts":
+        fetch_districts(args)
+    elif args.step == "composite":
         if not args.year:
             ap.error("composite needs --year")
         composite(args)

@@ -5,7 +5,7 @@ Open, reproducible monitoring of two environmental pressures in Ghana, built onl
 1. **River turbidity** downstream of small-scale mining (galamsey) areas, from Sentinel-2 satellite imagery.
 2. **Flood risk**: live river discharge forecasts and rainfall at key points.
 
-Live map: enable GitHub Pages (Settings > Pages > Deploy from branch > `main` / `docs`).
+Live site: https://ogasir-gianni.github.io/ghana-watch/ (plain-language summary) and `/map.html` (full map).
 
 ## How it works
 

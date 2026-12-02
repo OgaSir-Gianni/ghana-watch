@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explore the map | Ghana Environmental Watch</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  :root { --bg:#0b1016; --panel:rgba(13,19,27,.92); --line:#243040; --text:#e6edf3; --muted:#8b9aab; --accent:#f2b134; }
+  * { box-sizing:border-box; }
+  html,body { height:100%; margin:0; background:var(--bg); color:var(--text); font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  #map { position:absolute; inset:0; background:var(--bg); }
+  .panel { position:absolute; z-index:1000; background:var(--panel); border:1px solid var(--line); border-radius:10px; backdrop-filter:blur(6px); }
+  #head { top:14px; left:14px; width:300px; padding:14px 16px; }
+  #head h1 { margin:0 0 2px; font-size:18px; letter-spacing:.2px; }
+  #head p { margin:0 0 10px; color:var(--muted); font-size:12px; }
+  .row { display:flex; align-items:center; gap:8px; padding:4px 0; font-size:13px; cursor:pointer; }
+  .row input { accent-color:var(--accent); }
+  .status { font-size:11px; color:var(--muted); margin-left:auto; }
+  .legend { margin-top:10px; padding-top:10px; border-top:1px solid var(--line); font-size:11px; color:var(--muted); }
+  .bar { height:8px; border-radius:4px; margin:4px 0 2px; }
+  .ends { display:flex; justify-content:space-between; }
+  #detail { right:14px; bottom:24px; width:min(520px,calc(100% - 28px)); padding:14px 16px; display:none; }
+  #detail h2 { margin:0; font-size:15px; }
+  #detail .sub { color:var(--muted); font-size:12px; margin-bottom:8px; }
+  #detail button { position:absolute; top:8px; right:10px; background:none; border:0; color:var(--muted); font-size:18px; cursor:pointer; }
+  #chartbox { height:220px; }
+  #note { font-size:11px; color:var(--muted); margin-top:6px; }
+  .leaflet-container { font:inherit; }
+  .basemap { filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.45); }
+  select { background:#16202c; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:2px 4px; font:inherit; font-size:12px; }
+  #spots { display:flex; flex-wrap:wrap; gap:5px; margin:6px 0 2px; }
+  #spots button { background:#16202c; color:var(--text); border:1px solid var(--line); border-radius:999px; padding:3px 9px; font:inherit; font-size:11px; cursor:pointer; }
+  #spots button:hover { border-color:var(--accent); color:var(--accent); }
+  .pix { image-rendering:pixelated; }
+  .sw { display:inline-block; width:10px; height:10px; border-radius:2px; margin:0 3px 0 8px; vertical-align:-1px; }
+  #dist-legend button { margin-top:6px; background:none; border:0; padding:0; color:var(--accent); font:inherit; font-size:11px; cursor:pointer; text-decoration:underline; }
+  #head { max-height:calc(100% - 28px); overflow-y:auto; }
+  #divider { position:absolute; top:0; bottom:0; width:4px; margin-left:-2px; background:#fff; z-index:900; cursor:ew-resize; display:none; touch-action:none; box-shadow:0 0 8px rgba(0,0,0,.7); }
+  #divider::after { content:"\2194"; position:absolute; top:50%; left:50%; width:34px; height:34px; margin:-17px 0 0 -17px; border-radius:50%; background:#fff; color:#0b1016; font-size:18px; line-height:34px; text-align:center; box-shadow:0 0 8px rgba(0,0,0,.7); }
+  #divider span { position:absolute; bottom:34px; background:rgba(11,16,22,.85); color:#fff; padding:3px 10px; border-radius:999px; font-size:13px; font-weight:600; white-space:nowrap; }
+  #lab-a { right:14px; } #lab-b { left:14px; }
+  @media (max-width:640px){ #head{ width:calc(100% - 28px); } }
+</style>
+</head>
+<body>
+<div id="map"></div>
+
+<div id="head" class="panel">
+  <h1>Ghana Environmental Watch</h1>
+  <p style="margin-bottom:4px"><a href="./" style="color:var(--accent)">&larr; Back to the summary</a></p>
+  <p>Open-data monitoring of river turbidity and flood risk. Click a marker for its time series.</p>
+  <label class="row"><input type="checkbox" id="t-turb" checked> River turbidity (Sentinel-2) <span class="status" id="s-turb">loading</span></label>
+  <label class="row"><input type="checkbox" id="t-flow" checked> River discharge forecast <span class="status" id="s-flow">loading</span></label>
+  <label class="row"><input type="checkbox" id="t-sat"> Latest satellite image <span class="status" id="s-sat"></span></label>
+  <label class="row"><input type="checkbox" id="t-dist" checked> New land disturbance since 2019 <span class="status" id="s-dist">not built yet</span></label>
+  <label class="row"><input type="checkbox" id="t-foot" checked> Mapped mining footprint to 2019 <span class="status" id="s-foot">not built yet</span></label>
+  <div class="legend" id="dist-legend" style="display:none;margin-top:4px;padding-top:8px"></div>
+  <label class="row"><input type="checkbox" id="t-cmp" checked> Before / after imagery
+    <span class="status"><select id="y-a"></select> vs <select id="y-b"></select></span></label>
+  <div class="legend" style="margin-top:6px;padding-top:8px">Jump to a mining-affected river, then drag the white bar:
+    <div id="spots"></div></div>
+  <div class="legend">
+    Turbidity index (last 90 days, median)
+    <div class="bar" style="background:linear-gradient(90deg,#2b8cbe,#a6bddb,#d9b26f,#a6611a,#5c3208)"></div>
+    <div class="ends"><span>clear</span><span>sediment-laden</span></div>
+    <div style="margin-top:8px">Discharge: forecast 7-day peak vs last 30 days</div>
+    <div class="bar" style="background:linear-gradient(90deg,#3d4f63,#3fb6a8,#f2b134,#e5484d)"></div>
+    <div class="ends"><span>falling</span><span>rising sharply</span></div>
+  </div>
+</div>
+
+<div id="divider"><span id="lab-a"></span><span id="lab-b"></span></div>
+
+<div id="detail" class="panel">
+  <button id="close" aria-label="Close">&times;</button>
+  <h2 id="d-title"></h2>
+  <div class="sub" id="d-sub"></div>
+  <div id="chartbox"><canvas id="chart"></canvas></div>
+  <div id="note"></div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const map = L.map('map', { zoomControl:false, minZoom:6 }).fitBounds([[4.6, -3.4], [11.3, 1.3]]);
+{ // deep link from the story page: map.html#lat,lon,zoom
+  const m = location.hash.slice(1).split(',').map(Number);
+  if (m.length === 3 && m.every(Number.isFinite)) map.setView([m[0], m[1]], m[2]);
+}
+L.control.zoom({ position:'bottomleft' }).addTo(map);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors', maxZoom:19, className:'basemap'
+}).addTo(map);
+
+map.createPane('compare').style.zIndex = 250;   // above the basemap, below markers
+map.createPane('sat').style.zIndex = 260;
+
+// --- Daily satellite image from NASA Global Imagery Browse Services (2 days back, so the mosaic is complete)
+const satDate = new Date(Date.now() - 2 * 864e5).toISOString().slice(0, 10);
+const sat = L.tileLayer(
+  'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_SNPP_CorrectedReflectance_TrueColor/default/' +
+  satDate + '/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg',
+  { pane:'sat', maxNativeZoom:9, maxZoom:18, opacity:.85, attribution:'Imagery: NASA GIBS' });
+$('s-sat').textContent = satDate;
+
+const turbLayer = L.layerGroup().addTo(map), flowLayer = L.layerGroup().addTo(map);
+const bind = (box, layer) => {
+  const sync = () => $(box).checked ? layer.addTo(map) : map.removeLayer(layer);
+  $(box).addEventListener('change', sync); sync();   // sync on load too: browsers restore checkbox state on refresh
+};
+bind('t-turb', turbLayer); bind('t-flow', flowLayer); bind('t-sat', sat);
+
+// --- Before / after: yearly cloud-free Sentinel-2 mosaics (EOxCloudless), split by a draggable bar
+const YEARS = [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025];
+const eox = year => L.tileLayer('https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-' + year + '_3857/default/g/{z}/{y}/{x}.jpg', {
+  pane:'compare', maxNativeZoom:14, maxZoom:19,
+  attribution:'<a href="https://cloudless.eox.at">EOxCloudless</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data ' + year + ')' });
+for (const id of ['y-a', 'y-b']) for (const y of YEARS) $(id).add(new Option(y, y));
+$('y-a').value = 2018; $('y-b').value = 2024;
+let frac = 0.5, cmpA = null, cmpB = null;
+function clipCompare() {
+  if (!cmpB || !map.hasLayer(cmpB)) return;
+  const nw = map.containerPointToLayerPoint([0, 0]), se = map.containerPointToLayerPoint(map.getSize());
+  const x = nw.x + (se.x - nw.x) * frac;
+  cmpB.getContainer().style.clip = `rect(${nw.y}px, ${se.x}px, ${se.y}px, ${x}px)`;
+  $('divider').style.left = (frac * 100) + '%';
+}
+function setCompare() {
+  for (const l of [cmpA, cmpB]) if (l) map.removeLayer(l);
+  cmpA = cmpB = null;
+  const on = $('t-cmp').checked;
+  $('divider').style.display = on ? 'block' : 'none';
+  if (!on) return;
+  cmpA = eox($('y-a').value).addTo(map); cmpB = eox($('y-b').value).addTo(map);
+  $('lab-a').textContent = $('y-a').value; $('lab-b').textContent = $('y-b').value;
+  clipCompare();
+}
+for (const id of ['t-cmp', 'y-a', 'y-b']) $(id).addEventListener('change', setCompare);
+map.on('move zoomend resize', clipCompare);
+{
+  const d = $('divider'); let drag = false;
+  d.addEventListener('pointerdown', e => { drag = true; d.setPointerCapture(e.pointerId); map.dragging.disable(); });
+  d.addEventListener('pointermove', e => { if (drag) { frac = Math.max(0.02, Math.min(0.98, e.clientX / window.innerWidth)); clipCompare(); } });
+  const stop = () => { drag = false; map.dragging.enable(); };
+  d.addEventListener('pointerup', stop); d.addEventListener('pointercancel', stop);
+}
+setCompare();
+
+// --- helpers
+const ramp = (stops, t) => {
+  t = Math.max(0, Math.min(1, t));
+  const x = t * (stops.length - 1), i = Math.min(stops.length - 2, Math.floor(x)), f = x - i;
+  const c = stops[i].map((v, k) => Math.round(v + (stops[i + 1][k] - v) * f));
+  return `rgb(${c[0]},${c[1]},${c[2]})`;
+};
+const TURB = [[43,140,190],[166,189,219],[217,178,111],[166,97,26],[92,50,8]];
+const FLOW = [[61,79,99],[63,182,168],[242,177,52],[229,72,77]];
+const median = a => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length ? (s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2) : null; };
+const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+const getJSON = async url => { const r = await fetch(url); if (!r.ok) throw new Error(r.status); return r.json(); };
+
+let chart;
+function show(title, sub, config, note) {
+  $('d-title').textContent = title; $('d-sub').textContent = sub; $('note').textContent = note;
+  $('detail').style.display = 'block';
+  if (chart) chart.destroy();
+  Chart.defaults.color = '#8b9aab'; Chart.defaults.borderColor = '#243040';
+  chart = new Chart($('chart'), config);
+}
+$('close').onclick = () => { $('detail').style.display = 'none'; };
+
+function marker(s, color, radius, layer, onClick, tip) {
+  const m = L.circleMarker([s.lat, s.lon], { radius, color:'#0b1016', weight:1.5, fillColor:color, fillOpacity:.95 }).addTo(layer);
+  m.bindTooltip(tip, { direction:'top' }); m.on('click', onClick);
+}
+
+// --- Land disturbance (pipeline/disturbance.py) and published footprint (pipeline/footprint.py)
+map.createPane('dist').style.zIndex = 270;
+const distLayer = L.layerGroup(), footLayer = L.layerGroup();
+bind('t-dist', distLayer); bind('t-foot', footLayer);
+async function loadDisturbance() {
+  let m; try { m = await getJSON('data/disturbance.json'); } catch { return; }
+  L.imageOverlay('data/disturbance.png?v=' + encodeURIComponent(m.updated), m.bounds, { pane:'dist', opacity:.92, className:'pix' }).addTo(distLayer);
+  $('s-dist').textContent = 'updated ' + m.updated.slice(0, 10);
+  const box = $('dist-legend'); box.style.display = 'block'; box.textContent = 'First year disturbed (patches with ponds):';
+  const sw = (colour, label) => { const s = document.createElement('span'); s.className = 'sw'; s.style.background = colour; box.append(s, label); };
+  box.append(document.createElement('br'));
+  for (const y of m.years) sw(m.colours[y], String(y));
+  box.append(document.createElement('br')); sw(m.other_colour, 'other clearing (no pond)');
+  box.append(document.createElement('br'));
+  const b = document.createElement('button'); b.textContent = 'Show area per year'; box.append(b);
+  b.onclick = () => show('New land disturbance per year', `Vegetated in ${m.baseline}, then bare ground or water. Area inside the monitored box only.`,
+    { type:'bar', data:{ labels:m.stats.map(s => s.year), datasets:[
+        { label:'Likely mining (has ponds)', data:m.stats.map(s => s.likely_mining_ha), backgroundColor:'#ff7a00' },
+        { label:'Other clearing', data:m.stats.map(s => s.other_clearing_ha), backgroundColor:'#78c8ff' } ] },
+      options:{ maintainAspectRatio:false, plugins:{ legend:{ labels:{ boxWidth:10 } } },
+        scales:{ x:{ stacked:true }, y:{ stacked:true, title:{ display:true, text:'hectares' } } } } },
+    'Rule-based detection from Sentinel-2, not yet validated against field data. The latest year is provisional because it cannot be confirmed by a following year.');
+}
+async function loadFootprint() {
+  let g; try { g = await getJSON('data/mining_footprint_2019.geojson'); } catch { return; }
+  L.geoJSON(g, { pane:'dist', renderer:L.canvas({ pane:'dist' }), interactive:false,
+    style:f => ({ color:f.properties.type === 'industrial' ? '#b388ff' : '#ffb300', weight:.6, fillOpacity:.55 }) }).addTo(footLayer);
+  $('s-foot').textContent = 'artisanal / industrial';
+  map.attributionControl.addAttribution('Mining footprint: Barenblitt et al. 2021');
+}
+loadDisturbance(); loadFootprint();
+
+// --- Turbidity: produced by pipeline/turbidity.py (GitHub Actions), stored in data/turbidity.json
+async function loadTurbidity(stations) {
+  let data;
+  try { data = await getJSON('data/turbidity.json'); }
+  catch { $('s-turb').textContent = 'pipeline not run yet'; data = { series:{} }; }
+  if (data.updated) $('s-turb').textContent = 'updated ' + data.updated.slice(0, 10);
+  const cutoff = new Date(Date.now() - 90 * 864e5).toISOString().slice(0, 10);
+  for (const s of stations) {
+    const series = data.series[s.id] || [];
+    const recent = median(series.filter(r => r.date >= cutoff).map(r => r.ndti));
+    const color = recent === null ? '#56657a' : ramp(TURB, (recent + 0.15) / 0.30);
+    const tip = `${s.river} at ${s.name}` + (recent === null ? ' (no recent data)' : `: index ${recent.toFixed(2)}`);
+    marker(s, color, 9, turbLayer, () => {
+      // monthly medians, to smooth scene-to-scene noise
+      const byMonth = {};
+      for (const r of series) (byMonth[r.date.slice(0, 7)] ||= []).push(r.ndti);
+      const months = Object.keys(byMonth).sort();
+      show(`${s.river} at ${s.name}`,
+        s.role === 'reference' ? 'Reference site (little mining upstream)' : 'Mining-affected catchment',
+        { type:'line',
+          data:{ labels:months, datasets:[{ label:'Turbidity index (monthly median)', data:months.map(m => median(byMonth[m])),
+                 borderColor:'#d9b26f', backgroundColor:'rgba(217,178,111,.15)', fill:true, tension:.25, pointRadius:2 }] },
+          options:{ maintainAspectRatio:false, plugins:{ legend:{ display:false } },
+                    scales:{ x:{ ticks:{ maxTicksLimit:8 } }, y:{ title:{ display:true, text:'NDTI (higher = browner)' } } } } },
+        series.length ? `${series.length} cloud-free Sentinel-2 observations. Normalised Difference Turbidity Index (NDTI) is a proxy for suspended sediment, not a direct water-quality measurement.`
+                      : 'No observations yet: the data pipeline has not produced results for this station.');
+    }, tip);
+  }
+}
+
+// --- Discharge and rainfall: fetched live in the browser from Open-Meteo (GloFAS river model, weather forecast)
+async function loadDischarge(points) {
+  const lat = points.map(p => p.lat).join(','), lon = points.map(p => p.lon).join(',');
+  let flood, rain;
+  try {
+    [flood, rain] = await Promise.all([
+      getJSON(`https://flood-api.open-meteo.com/v1/flood?latitude=${lat}&longitude=${lon}&daily=river_discharge&past_days=30&forecast_days=30`),
+      getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=precipitation_sum&past_days=30&forecast_days=16&timezone=GMT`)
+    ]);
+  } catch (e) { $('s-flow').textContent = 'feed unavailable'; return; }
+  flood = [].concat(flood); rain = [].concat(rain);
+  const today = new Date().toISOString().slice(0, 10);
+  $('s-flow').textContent = 'live ' + today;
+  points.forEach((p, i) => {
+    const d = flood[i] && flood[i].daily; if (!d) return;
+    const t = d.time, q = d.river_discharge, split = t.findIndex(x => x >= today);
+    const past = q.slice(0, split).filter(v => v != null), next7 = q.slice(split, split + 7).filter(v => v != null);
+    const base = mean(past), peak = next7.length ? Math.max(...next7) : null;
+    const ratio = base && peak != null ? peak / base : null;
+    const color = ratio === null ? '#56657a' : ramp(FLOW, (ratio - 0.5) / 2.5);
+    const tip = `${p.river} at ${p.name}` + (ratio === null ? '' : `: 7-day peak ${peak.toFixed(0)} m³/s (${ratio.toFixed(1)}× 30-day mean)`);
+    const m = L.marker([p.lat, p.lon], { icon:L.divIcon({ className:'', iconSize:[18,18],
+      html:`<div style="width:14px;height:14px;transform:rotate(45deg);background:${color};border:1.5px solid #0b1016"></div>` }) }).addTo(flowLayer);
+    m.bindTooltip(tip, { direction:'top' });
+    m.on('click', () => {
+      const r = rain[i] && rain[i].daily, rainBy = {};
+      if (r) r.time.forEach((x, k) => rainBy[x] = r.precipitation_sum[k]);
+      show(`${p.river} at ${p.name}`, 'Modelled river discharge: last 30 days and 30-day forecast',
+        { data:{ labels:t, datasets:[
+            { type:'line', label:'Discharge (m³/s)', data:q, yAxisID:'y', borderColor:'#3fb6a8', pointRadius:0, tension:.25,
+              segment:{ borderDash:c => t[c.p1DataIndex] > today ? [5,4] : undefined } },
+            { type:'bar', label:'Rainfall (mm/day)', data:t.map(x => rainBy[x] ?? null), yAxisID:'y2', backgroundColor:'rgba(74,144,226,.55)' } ] },
+          options:{ maintainAspectRatio:false, plugins:{ legend:{ labels:{ boxWidth:10 } } },
+            scales:{ x:{ ticks:{ maxTicksLimit:8 } }, y:{ title:{ display:true, text:'m³/s' } },
+                     y2:{ position:'right', grid:{ drawOnChartArea:false }, title:{ display:true, text:'mm/day' } } } } },
+        'Dashed line = forecast. Discharge comes from the Global Flood Awareness System (GloFAS) model at about 5 km resolution, so small urban rivers are poorly represented. Not an official flood warning.');
+    });
+  });
+}
+
+getJSON('data/stations.json').then(cfg => {
+  for (const s of cfg.turbidity.filter(s => s.role !== 'reference')) {
+    const b = document.createElement('button'); b.textContent = `${s.river}: ${s.name}`;
+    b.onclick = () => map.setView([s.lat, s.lon], 13); $('spots').appendChild(b);
+  } loadTurbidity(cfg.turbidity); loadDischarge(cfg.discharge); })
+  .catch(() => { $('s-turb').textContent = $('s-flow').textContent = 'station list missing'; });
+</script>
+</body>
+</html>
