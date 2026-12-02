@@ -1,41 +1,809 @@
 {
- "updated": "2026-12-02T11:22:38+00:00",
+ "updated": "2026-12-02T16:45:40+00:00",
  "bbox": [
-  -1.9,
-  5.85,
-  -1.65,
-  6.05
+  -2.4,
+  5.0,
+  -1.3,
+  6.3
  ],
  "baseline": 2019,
  "years": [
   2020,
-  2024
+  2021,
+  2022,
+  2023,
+  2024,
+  2025,
+  2026
  ],
  "bounds": [
   [
-   5.849533024550819,
-   -1.9005110163269427
+   4.997894677838058,
+   -2.401387570373368
   ],
   [
-   6.050589457773564,
-   -1.6498215246172243
+   6.302482778840714,
+   -1.2963306104070345
   ]
  ],
  "colours": {
   "2020": "#ffdd33",
-  "2024": "#d6249f"
+  "2021": "#ffac1a",
+  "2022": "#ff7a00",
+  "2023": "#f24c1e",
+  "2024": "#e51e3c",
+  "2025": "#de216e",
+  "2026": "#d6249f"
  },
  "other_colour": "#78c8ff",
  "stats": [
   {
    "year": 2020,
-   "likely_mining_ha": 33.8,
-   "other_clearing_ha": 11.0
+   "likely_mining_ha": 642.6,
+   "other_clearing_ha": 147.8
+  },
+  {
+   "year": 2021,
+   "likely_mining_ha": 1771.9,
+   "other_clearing_ha": 178.5
+  },
+  {
+   "year": 2022,
+   "likely_mining_ha": 2290.4,
+   "other_clearing_ha": 356.5
+  },
+  {
+   "year": 2023,
+   "likely_mining_ha": 2732.0,
+   "other_clearing_ha": 356.5
   },
   {
    "year": 2024,
-   "likely_mining_ha": 551.6,
-   "other_clearing_ha": 227.2
+   "likely_mining_ha": 4348.6,
+   "other_clearing_ha": 456.8
+  },
+  {
+   "year": 2025,
+   "likely_mining_ha": 4249.8,
+   "other_clearing_ha": 421.7
+  },
+  {
+   "year": 2026,
+   "likely_mining_ha": 12531.2,
+   "other_clearing_ha": 1747.4
+  }
+ ],
+ "totals": {
+  "likely_mining_ha": 28566.5,
+  "other_clearing_ha": 3665.2,
+  "monitored_ha": 1758436
+ },
+ "districts": [
+  {
+   "name": "Wassa Amenfi East",
+   "monitored_ha": 155757,
+   "likely_mining_ha": 5844.4,
+   "other_clearing_ha": 612.6,
+   "share_pct": 3.75,
+   "by_year": {
+    "2020": 93.8,
+    "2021": 257.8,
+    "2022": 404.5,
+    "2023": 536.1,
+    "2024": 898.1,
+    "2025": 890.0,
+    "2026": 2764.3
+   }
+  },
+  {
+   "name": "Amansie Central",
+   "monitored_ha": 61572,
+   "likely_mining_ha": 3600.8,
+   "other_clearing_ha": 226.0,
+   "share_pct": 5.85,
+   "by_year": {
+    "2020": 66.5,
+    "2021": 322.3,
+    "2022": 439.1,
+    "2023": 484.9,
+    "2024": 516.5,
+    "2025": 404.9,
+    "2026": 1366.6
+   }
+  },
+  {
+   "name": "Wassa Amenfi Central",
+   "monitored_ha": 174990,
+   "likely_mining_ha": 3185.1,
+   "other_clearing_ha": 330.8,
+   "share_pct": 1.82,
+   "by_year": {
+    "2020": 76.6,
+    "2021": 150.0,
+    "2022": 267.4,
+    "2023": 290.5,
+    "2024": 507.7,
+    "2025": 483.3,
+    "2026": 1409.6
+   }
+  },
+  {
+   "name": "Upper Denkyira West",
+   "monitored_ha": 57780,
+   "likely_mining_ha": 2811.0,
+   "other_clearing_ha": 405.8,
+   "share_pct": 4.87,
+   "by_year": {
+    "2020": 118.9,
+    "2021": 211.2,
+    "2022": 226.8,
+    "2023": 287.5,
+    "2024": 419.0,
+    "2025": 355.9,
+    "2026": 1191.8
+   }
+  },
+  {
+   "name": "Tarkwa Nsuaem",
+   "monitored_ha": 79650,
+   "likely_mining_ha": 2370.3,
+   "other_clearing_ha": 477.7,
+   "share_pct": 2.98,
+   "by_year": {
+    "2020": 48.0,
+    "2021": 160.4,
+    "2022": 239.4,
+    "2023": 193.8,
+    "2024": 300.3,
+    "2025": 331.4,
+    "2026": 1097.0
+   }
+  },
+  {
+   "name": "Amansie South",
+   "monitored_ha": 26101,
+   "likely_mining_ha": 1922.0,
+   "other_clearing_ha": 163.1,
+   "share_pct": 7.36,
+   "by_year": {
+    "2020": 58.4,
+    "2021": 93.0,
+    "2022": 106.0,
+    "2023": 241.0,
+    "2024": 329.8,
+    "2025": 335.0,
+    "2026": 758.8
+   }
+  },
+  {
+   "name": "Prestea/huni Valley",
+   "monitored_ha": 180916,
+   "likely_mining_ha": 1911.5,
+   "other_clearing_ha": 345.7,
+   "share_pct": 1.06,
+   "by_year": {
+    "2020": 52.4,
+    "2021": 100.6,
+    "2022": 109.6,
+    "2023": 137.2,
+    "2024": 343.7,
+    "2025": 347.6,
+    "2026": 820.4
+   }
+  },
+  {
+   "name": "Nzema East",
+   "monitored_ha": 79247,
+   "likely_mining_ha": 1578.0,
+   "other_clearing_ha": 76.4,
+   "share_pct": 1.99,
+   "by_year": {
+    "2020": 21.8,
+    "2021": 59.7,
+    "2022": 88.8,
+    "2023": 136.8,
+    "2024": 359.7,
+    "2025": 337.1,
+    "2026": 574.2
+   }
+  },
+  {
+   "name": "Adansi Akrofuom",
+   "monitored_ha": 56838,
+   "likely_mining_ha": 1266.5,
+   "other_clearing_ha": 146.2,
+   "share_pct": 2.23,
+   "by_year": {
+    "2020": 43.9,
+    "2021": 73.4,
+    "2022": 86.8,
+    "2023": 104.8,
+    "2024": 172.0,
+    "2025": 157.8,
+    "2026": 627.8
+   }
+  },
+  {
+   "name": "Obuasi Municipal",
+   "monitored_ha": 14567,
+   "likely_mining_ha": 709.0,
+   "other_clearing_ha": 111.3,
+   "share_pct": 4.87,
+   "by_year": {
+    "2020": 8.0,
+    "2021": 122.1,
+    "2022": 68.6,
+    "2023": 56.3,
+    "2024": 86.3,
+    "2025": 75.8,
+    "2026": 292.0
+   }
+  },
+  {
+   "name": "Bibiani-anhwiaso-bekwai Municipal",
+   "monitored_ha": 45607,
+   "likely_mining_ha": 571.1,
+   "other_clearing_ha": 71.3,
+   "share_pct": 1.25,
+   "by_year": {
+    "2020": 3.9,
+    "2021": 54.7,
+    "2022": 55.6,
+    "2023": 37.6,
+    "2024": 58.5,
+    "2025": 107.2,
+    "2026": 253.6
+   }
+  },
+  {
+   "name": "Wassa East",
+   "monitored_ha": 165120,
+   "likely_mining_ha": 442.7,
+   "other_clearing_ha": 80.4,
+   "share_pct": 0.27,
+   "by_year": {
+    "2020": 11.5,
+    "2021": 61.8,
+    "2022": 47.8,
+    "2023": 16.0,
+    "2024": 37.2,
+    "2025": 79.6,
+    "2026": 188.8
+   }
+  },
+  {
+   "name": "Upper Denkyira East Municipal",
+   "monitored_ha": 50210,
+   "likely_mining_ha": 373.7,
+   "other_clearing_ha": 67.4,
+   "share_pct": 0.74,
+   "by_year": {
+    "2020": 6.0,
+    "2021": 34.5,
+    "2022": 24.4,
+    "2023": 36.7,
+    "2024": 47.2,
+    "2025": 43.0,
+    "2026": 181.8
+   }
+  },
+  {
+   "name": "Wassa Amenfi West",
+   "monitored_ha": 20934,
+   "likely_mining_ha": 355.8,
+   "other_clearing_ha": 22.6,
+   "share_pct": 1.7,
+   "by_year": {
+    "2020": 11.5,
+    "2021": 17.0,
+    "2022": 31.0,
+    "2023": 22.2,
+    "2024": 38.2,
+    "2025": 47.6,
+    "2026": 188.4
+   }
+  },
+  {
+   "name": "Mpohor",
+   "monitored_ha": 42832,
+   "likely_mining_ha": 316.3,
+   "other_clearing_ha": 98.9,
+   "share_pct": 0.74,
+   "by_year": {
+    "2020": 0.2,
+    "2021": 3.4,
+    "2022": 6.7,
+    "2023": 15.1,
+    "2024": 40.2,
+    "2025": 39.2,
+    "2026": 211.6
+   }
+  },
+  {
+   "name": "Ellembelle",
+   "monitored_ha": 34651,
+   "likely_mining_ha": 270.7,
+   "other_clearing_ha": 20.0,
+   "share_pct": 0.78,
+   "by_year": {
+    "2020": 0.0,
+    "2021": 3.8,
+    "2022": 28.3,
+    "2023": 49.4,
+    "2024": 59.5,
+    "2025": 55.3,
+    "2026": 74.4
+   }
+  },
+  {
+   "name": "Adansi North",
+   "monitored_ha": 16623,
+   "likely_mining_ha": 251.2,
+   "other_clearing_ha": 64.1,
+   "share_pct": 1.51,
+   "by_year": {
+    "2020": 1.1,
+    "2021": 1.0,
+    "2022": 9.6,
+    "2023": 30.8,
+    "2024": 24.8,
+    "2025": 45.4,
+    "2026": 138.3
+   }
+  },
+  {
+   "name": "Twifo Atti-morkwa",
+   "monitored_ha": 95516,
+   "likely_mining_ha": 202.5,
+   "other_clearing_ha": 27.2,
+   "share_pct": 0.21,
+   "by_year": {
+    "2020": 4.2,
+    "2021": 8.4,
+    "2022": 9.2,
+    "2023": 9.7,
+    "2024": 47.5,
+    "2025": 35.9,
+    "2026": 87.6
+   }
+  },
+  {
+   "name": "Obuasi East",
+   "monitored_ha": 7502,
+   "likely_mining_ha": 155.8,
+   "other_clearing_ha": 29.2,
+   "share_pct": 2.08,
+   "by_year": {
+    "2020": 1.2,
+    "2021": 8.6,
+    "2022": 13.4,
+    "2023": 17.0,
+    "2024": 21.6,
+    "2025": 23.5,
+    "2026": 70.4
+   }
+  },
+  {
+   "name": "Shama",
+   "monitored_ha": 17478,
+   "likely_mining_ha": 95.0,
+   "other_clearing_ha": 50.9,
+   "share_pct": 0.54,
+   "by_year": {
+    "2020": 1.8,
+    "2021": 11.4,
+    "2022": 11.1,
+    "2023": 9.2,
+    "2024": 3.3,
+    "2025": 7.3,
+    "2026": 50.8
+   }
+  },
+  {
+   "name": "Adansi Asokwa",
+   "monitored_ha": 54330,
+   "likely_mining_ha": 89.5,
+   "other_clearing_ha": 16.3,
+   "share_pct": 0.16,
+   "by_year": {
+    "2020": 0.0,
+    "2021": 0.0,
+    "2022": 1.2,
+    "2023": 2.5,
+    "2024": 4.4,
+    "2025": 23.4,
+    "2026": 58.0
+   }
+  },
+  {
+   "name": "Assin North",
+   "monitored_ha": 48645,
+   "likely_mining_ha": 69.2,
+   "other_clearing_ha": 25.3,
+   "share_pct": 0.14,
+   "by_year": {
+    "2020": 1.9,
+    "2021": 3.6,
+    "2022": 5.2,
+    "2023": 6.9,
+    "2024": 6.1,
+    "2025": 6.0,
+    "2026": 39.6
+   }
+  },
+  {
+   "name": "Sekondi Takoradi Metropolis",
+   "monitored_ha": 1688,
+   "likely_mining_ha": 49.8,
+   "other_clearing_ha": 29.9,
+   "share_pct": 2.95,
+   "by_year": {
+    "2020": 4.4,
+    "2021": 3.4,
+    "2022": 2.0,
+    "2023": 2.9,
+    "2024": 8.1,
+    "2025": 2.2,
+    "2026": 26.8
+   }
+  },
+  {
+   "name": "Amansie West",
+   "monitored_ha": 191,
+   "likely_mining_ha": 48.8,
+   "other_clearing_ha": 1.8,
+   "share_pct": 25.57,
+   "by_year": {
+    "2020": 4.3,
+    "2021": 3.9,
+    "2022": 1.6,
+    "2023": 5.5,
+    "2024": 7.8,
+    "2025": 9.3,
+    "2026": 16.4
+   }
+  },
+  {
+   "name": "Adansi South",
+   "monitored_ha": 56128,
+   "likely_mining_ha": 31.2,
+   "other_clearing_ha": 19.2,
+   "share_pct": 0.06,
+   "by_year": {
+    "2020": 1.5,
+    "2021": 1.3,
+    "2022": 2.0,
+    "2023": 0.9,
+    "2024": 6.8,
+    "2025": 4.3,
+    "2026": 14.4
+   }
+  },
+  {
+   "name": "Sefwi-wiawso",
+   "monitored_ha": 10714,
+   "likely_mining_ha": 30.2,
+   "other_clearing_ha": 9.6,
+   "share_pct": 0.28,
+   "by_year": {
+    "2020": 0.9,
+    "2021": 1.9,
+    "2022": 3.2,
+    "2023": 0.0,
+    "2024": 1.8,
+    "2025": 1.4,
+    "2026": 20.9
+   }
+  },
+  {
+   "name": "Komenda-edina-eguafo-abirem Municipal",
+   "monitored_ha": 45254,
+   "likely_mining_ha": 10.4,
+   "other_clearing_ha": 81.6,
+   "share_pct": 0.02,
+   "by_year": {
+    "2020": 0.0,
+    "2021": 1.8,
+    "2022": 0.9,
+    "2023": 0.6,
+    "2024": 1.4,
+    "2025": 0.3,
+    "2026": 5.4
+   }
+  },
+  {
+   "name": "Twifo Hemang Lower Denkyira",
+   "monitored_ha": 57043,
+   "likely_mining_ha": 3.6,
+   "other_clearing_ha": 37.4,
+   "share_pct": 0.01,
+   "by_year": {
+    "2020": 0.0,
+    "2021": 0.9,
+    "2022": 0.3,
+    "2023": 0.0,
+    "2024": 0.8,
+    "2025": 0.0,
+    "2026": 1.6
+   }
+  },
+  {
+   "name": "Effia Kwesimintsim Municipal",
+   "monitored_ha": 2140,
+   "likely_mining_ha": 0.5,
+   "other_clearing_ha": 3.2,
+   "share_pct": 0.02,
+   "by_year": {
+    "2020": 0.0,
+    "2021": 0.0,
+    "2022": 0.0,
+    "2023": 0.0,
+    "2024": 0.4,
+    "2025": 0.1,
+    "2026": 0.0
+   }
+  },
+  {
+   "name": "Bosome Freho",
+   "monitored_ha": 7868,
+   "likely_mining_ha": 0.0,
+   "other_clearing_ha": 0.0,
+   "share_pct": 0.0,
+   "by_year": {
+    "2020": 0.0,
+    "2021": 0.0,
+    "2022": 0.0,
+    "2023": 0.0,
+    "2024": 0.0,
+    "2025": 0.0,
+    "2026": 0.0
+   }
+  },
+  {
+   "name": "Assin South",
+   "monitored_ha": 47602,
+   "likely_mining_ha": 0.0,
+   "other_clearing_ha": 2.6,
+   "share_pct": 0.0,
+   "by_year": {
+    "2020": 0.0,
+    "2021": 0.0,
+    "2022": 0.0,
+    "2023": 0.0,
+    "2024": 0.0,
+    "2025": 0.0,
+    "2026": 0.0
+   }
+  },
+  {
+   "name": "Abura-asebu-kwamankese",
+   "monitored_ha": 140,
+   "likely_mining_ha": 0.0,
+   "other_clearing_ha": 0.0,
+   "share_pct": 0.0,
+   "by_year": {
+    "2020": 0.0,
+    "2021": 0.0,
+    "2022": 0.0,
+    "2023": 0.0,
+    "2024": 0.0,
+    "2025": 0.0,
+    "2026": 0.0
+   }
+  },
+  {
+   "name": "Cape Coast Metropolitan",
+   "monitored_ha": 5724,
+   "likely_mining_ha": 0.0,
+   "other_clearing_ha": 8.5,
+   "share_pct": 0.0,
+   "by_year": {
+    "2020": 0.0,
+    "2021": 0.0,
+    "2022": 0.0,
+    "2023": 0.0,
+    "2024": 0.0,
+    "2025": 0.0,
+    "2026": 0.0
+   }
+  },
+  {
+   "name": "Assin Fosu",
+   "monitored_ha": 13288,
+   "likely_mining_ha": 0.0,
+   "other_clearing_ha": 1.9,
+   "share_pct": 0.0,
+   "by_year": {
+    "2020": 0.0,
+    "2021": 0.0,
+    "2022": 0.0,
+    "2023": 0.0,
+    "2024": 0.0,
+    "2025": 0.0,
+    "2026": 0.0
+   }
+  }
+ ],
+ "sites": [
+  {
+   "rank": 1,
+   "lat": 6.11708,
+   "lon": -1.95239,
+   "area_ha": 298.5,
+   "year_from": 2020,
+   "year_main": 2021,
+   "district": "Amansie Central",
+   "bbox": [
+    -1.96796,
+    6.09975,
+    -1.93681,
+    6.13442
+   ]
+  },
+  {
+   "rank": 2,
+   "lat": 6.24035,
+   "lon": -2.04226,
+   "area_ha": 274.9,
+   "year_from": 2020,
+   "year_main": 2022,
+   "district": "Upper Denkyira West",
+   "bbox": [
+    -2.05576,
+    6.22238,
+    -2.02876,
+    6.25833
+   ]
+  },
+  {
+   "rank": 3,
+   "lat": 6.27008,
+   "lon": -2.02838,
+   "area_ha": 215.5,
+   "year_from": 2020,
+   "year_main": 2026,
+   "district": "Upper Denkyira West",
+   "bbox": [
+    -2.04072,
+    6.24442,
+    -2.01603,
+    6.29575
+   ]
+  },
+  {
+   "rank": 4,
+   "lat": 5.27074,
+   "lon": -2.05787,
+   "area_ha": 158.6,
+   "year_from": 2021,
+   "year_main": 2022,
+   "district": "Tarkwa Nsuaem",
+   "bbox": [
+    -2.06853,
+    5.25963,
+    -2.0472,
+    5.28185
+   ]
+  },
+  {
+   "rank": 5,
+   "lat": 6.2062,
+   "lon": -1.71886,
+   "area_ha": 150.0,
+   "year_from": 2021,
+   "year_main": 2026,
+   "district": "Obuasi Municipal",
+   "bbox": [
+    -1.72937,
+    6.19872,
+    -1.70836,
+    6.21368
+   ]
+  },
+  {
+   "rank": 6,
+   "lat": 5.82942,
+   "lon": -2.03576,
+   "area_ha": 145.2,
+   "year_from": 2020,
+   "year_main": 2026,
+   "district": "Wassa Amenfi East",
+   "bbox": [
+    -2.04851,
+    5.81877,
+    -2.023,
+    5.84007
+   ]
+  },
+  {
+   "rank": 7,
+   "lat": 6.10347,
+   "lon": -1.97699,
+   "area_ha": 132.2,
+   "year_from": 2020,
+   "year_main": 2026,
+   "district": "Amansie South",
+   "bbox": [
+    -1.98731,
+    6.09273,
+    -1.96667,
+    6.11422
+   ]
+  },
+  {
+   "rank": 8,
+   "lat": 5.19466,
+   "lon": -1.88665,
+   "area_ha": 129.9,
+   "year_from": 2020,
+   "year_main": 2026,
+   "district": "Tarkwa Nsuaem",
+   "bbox": [
+    -1.89723,
+    5.17957,
+    -1.87607,
+    5.20974
+   ]
+  },
+  {
+   "rank": 9,
+   "lat": 6.07024,
+   "lon": -1.96016,
+   "area_ha": 127.9,
+   "year_from": 2020,
+   "year_main": 2023,
+   "district": "Amansie Central",
+   "bbox": [
+    -1.97021,
+    6.05923,
+    -1.95011,
+    6.08126
+   ]
+  },
+  {
+   "rank": 10,
+   "lat": 5.50535,
+   "lon": -1.70665,
+   "area_ha": 127.8,
+   "year_from": 2020,
+   "year_main": 2021,
+   "district": "Wassa East",
+   "bbox": [
+    -1.71759,
+    5.49813,
+    -1.69571,
+    5.51256
+   ]
+  },
+  {
+   "rank": 11,
+   "lat": 6.13725,
+   "lon": -1.95217,
+   "area_ha": 122.8,
+   "year_from": 2021,
+   "year_main": 2023,
+   "district": "Amansie South",
+   "bbox": [
+    -1.95924,
+    6.12578,
+    -1.9451,
+    6.14872
+   ]
+  },
+  {
+   "rank": 12,
+   "lat": 6.13334,
+   "lon": -2.03902,
+   "area_ha": 118.5,
+   "year_from": 2020,
+   "year_main": 2024,
+   "district": "Upper Denkyira West",
+   "bbox": [
+    -2.05106,
+    6.12269,
+    -2.02698,
+    6.144
+   ]
   }
  ],
  "latest_year_unconfirmed": true,
