@@ -1,0 +1,43 @@
+{
+ "updated": "2026-12-02T11:22:38+00:00",
+ "bbox": [
+  -1.9,
+  5.85,
+  -1.65,
+  6.05
+ ],
+ "baseline": 2019,
+ "years": [
+  2020,
+  2024
+ ],
+ "bounds": [
+  [
+   5.849533024550819,
+   -1.9005110163269427
+  ],
+  [
+   6.050589457773564,
+   -1.6498215246172243
+  ]
+ ],
+ "colours": {
+  "2020": "#ffdd33",
+  "2024": "#d6249f"
+ },
+ "other_colour": "#78c8ff",
+ "stats": [
+  {
+   "year": 2020,
+   "likely_mining_ha": 33.8,
+   "other_clearing_ha": 11.0
+  },
+  {
+   "year": 2024,
+   "likely_mining_ha": 551.6,
+   "other_clearing_ha": 227.2
+  }
+ ],
+ "latest_year_unconfirmed": true,
+ "method": "Vegetation in baseline year turned to year-round bare ground or water, persisting the next year; patches under 0.4 ha removed; patches with a pond labelled likely mining. Not validated."
+}
