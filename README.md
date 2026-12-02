@@ -14,6 +14,7 @@ Live map: enable GitHub Pages (Settings > Pages > Deploy from branch > `main` / 
 | River turbidity | Sentinel-2 Level-2A via Element 84 Earth Search (no account) | Daily GitHub Actions run, incremental |
 | River discharge | Global Flood Awareness System (GloFAS) via Open-Meteo Flood API | Live, on page load |
 | Rainfall | Open-Meteo forecast API | Live, on page load |
+| Before/after imagery | EOxCloudless yearly Sentinel-2 mosaics, 2018 onward (CC BY-NC-SA 4.0, non-commercial) | Yearly |
 | Satellite image | NASA Global Imagery Browse Services (GIBS) | Daily |
 
 `pipeline/turbidity.py` samples a small box at each station in `docs/data/stations.json`, masks cloud,
@@ -40,4 +41,4 @@ keeps water pixels, and stores the median Normalised Difference Turbidity Index 
 - [ ] Flood extent from Sentinel-1 radar and exposure (buildings, population, health facilities)
 - [ ] Preprint (see `paper/outline.md`)
 
-Data credits: Copernicus Sentinel data; Open-Meteo (CC BY 4.0); Copernicus Emergency Management Service; NASA GIBS; OpenStreetMap contributors.
+Data credits: Copernicus Sentinel data; Open-Meteo (CC BY 4.0); Copernicus Emergency Management Service; NASA GIBS; OpenStreetMap contributors; EOxCloudless (https://cloudless.eox.at) by EOX IT Services GmbH.

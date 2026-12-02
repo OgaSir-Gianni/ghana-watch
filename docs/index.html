@@ -28,6 +28,14 @@
   #note { font-size:11px; color:var(--muted); margin-top:6px; }
   .leaflet-container { font:inherit; }
   .basemap { filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.45); }
+  select { background:#16202c; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:2px 4px; font:inherit; font-size:12px; }
+  #spots { display:flex; flex-wrap:wrap; gap:5px; margin:6px 0 2px; }
+  #spots button { background:#16202c; color:var(--text); border:1px solid var(--line); border-radius:999px; padding:3px 9px; font:inherit; font-size:11px; cursor:pointer; }
+  #spots button:hover { border-color:var(--accent); color:var(--accent); }
+  #divider { position:absolute; top:0; bottom:0; width:4px; margin-left:-2px; background:#fff; z-index:900; cursor:ew-resize; display:none; touch-action:none; box-shadow:0 0 8px rgba(0,0,0,.7); }
+  #divider::after { content:"\2194"; position:absolute; top:50%; left:50%; width:34px; height:34px; margin:-17px 0 0 -17px; border-radius:50%; background:#fff; color:#0b1016; font-size:18px; line-height:34px; text-align:center; box-shadow:0 0 8px rgba(0,0,0,.7); }
+  #divider span { position:absolute; bottom:34px; background:rgba(11,16,22,.85); color:#fff; padding:3px 10px; border-radius:999px; font-size:13px; font-weight:600; white-space:nowrap; }
+  #lab-a { right:14px; } #lab-b { left:14px; }
   @media (max-width:640px){ #head{ width:calc(100% - 28px); } }
 </style>
 </head>
@@ -40,6 +48,10 @@
   <label class="row"><input type="checkbox" id="t-turb" checked> River turbidity (Sentinel-2) <span class="status" id="s-turb">loading</span></label>
   <label class="row"><input type="checkbox" id="t-flow" checked> River discharge forecast <span class="status" id="s-flow">loading</span></label>
   <label class="row"><input type="checkbox" id="t-sat"> Latest satellite image <span class="status" id="s-sat"></span></label>
+  <label class="row"><input type="checkbox" id="t-cmp" checked> Before / after imagery
+    <span class="status"><select id="y-a"></select> vs <select id="y-b"></select></span></label>
+  <div class="legend" style="margin-top:6px;padding-top:8px">Jump to a mining-affected river, then drag the white bar:
+    <div id="spots"></div></div>
   <div class="legend">
     Turbidity index (last 90 days, median)
     <div class="bar" style="background:linear-gradient(90deg,#2b8cbe,#a6bddb,#d9b26f,#a6611a,#5c3208)"></div>
@@ -49,6 +61,8 @@
     <div class="ends"><span>falling</span><span>rising sharply</span></div>
   </div>
 </div>
+
+<div id="divider"><span id="lab-a"></span><span id="lab-b"></span></div>
 
 <div id="detail" class="panel">
   <button id="close" aria-label="Close">&times;</button>
@@ -68,12 +82,15 @@ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
   attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors', maxZoom:19, className:'basemap'
 }).addTo(map);
 
+map.createPane('compare').style.zIndex = 250;   // above the basemap, below markers
+map.createPane('sat').style.zIndex = 260;
+
 // --- Daily satellite image from NASA Global Imagery Browse Services (2 days back, so the mosaic is complete)
 const satDate = new Date(Date.now() - 2 * 864e5).toISOString().slice(0, 10);
 const sat = L.tileLayer(
   'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_SNPP_CorrectedReflectance_TrueColor/default/' +
   satDate + '/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg',
-  { maxNativeZoom:9, maxZoom:18, opacity:.85, attribution:'Imagery: NASA GIBS' });
+  { pane:'sat', maxNativeZoom:9, maxZoom:18, opacity:.85, attribution:'Imagery: NASA GIBS' });
 $('s-sat').textContent = satDate;
 
 const turbLayer = L.layerGroup().addTo(map), flowLayer = L.layerGroup().addTo(map);
@@ -82,6 +99,42 @@ const bind = (box, layer) => {
   $(box).addEventListener('change', sync); sync();   // sync on load too: browsers restore checkbox state on refresh
 };
 bind('t-turb', turbLayer); bind('t-flow', flowLayer); bind('t-sat', sat);
+
+// --- Before / after: yearly cloud-free Sentinel-2 mosaics (EOxCloudless), split by a draggable bar
+const YEARS = [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025];
+const eox = year => L.tileLayer('https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-' + year + '_3857/default/g/{z}/{y}/{x}.jpg', {
+  pane:'compare', maxNativeZoom:14, maxZoom:19,
+  attribution:'<a href="https://cloudless.eox.at">EOxCloudless</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data ' + year + ')' });
+for (const id of ['y-a', 'y-b']) for (const y of YEARS) $(id).add(new Option(y, y));
+$('y-a').value = 2018; $('y-b').value = 2024;
+let frac = 0.5, cmpA = null, cmpB = null;
+function clipCompare() {
+  if (!cmpB || !map.hasLayer(cmpB)) return;
+  const nw = map.containerPointToLayerPoint([0, 0]), se = map.containerPointToLayerPoint(map.getSize());
+  const x = nw.x + (se.x - nw.x) * frac;
+  cmpB.getContainer().style.clip = `rect(${nw.y}px, ${se.x}px, ${se.y}px, ${x}px)`;
+  $('divider').style.left = (frac * 100) + '%';
+}
+function setCompare() {
+  for (const l of [cmpA, cmpB]) if (l) map.removeLayer(l);
+  cmpA = cmpB = null;
+  const on = $('t-cmp').checked;
+  $('divider').style.display = on ? 'block' : 'none';
+  if (!on) return;
+  cmpA = eox($('y-a').value).addTo(map); cmpB = eox($('y-b').value).addTo(map);
+  $('lab-a').textContent = $('y-a').value; $('lab-b').textContent = $('y-b').value;
+  clipCompare();
+}
+for (const id of ['t-cmp', 'y-a', 'y-b']) $(id).addEventListener('change', setCompare);
+map.on('move zoomend resize', clipCompare);
+{
+  const d = $('divider'); let drag = false;
+  d.addEventListener('pointerdown', e => { drag = true; d.setPointerCapture(e.pointerId); map.dragging.disable(); });
+  d.addEventListener('pointermove', e => { if (drag) { frac = Math.max(0.02, Math.min(0.98, e.clientX / window.innerWidth)); clipCompare(); } });
+  const stop = () => { drag = false; map.dragging.enable(); };
+  d.addEventListener('pointerup', stop); d.addEventListener('pointercancel', stop);
+}
+setCompare();
 
 // --- helpers
 const ramp = (stops, t) => {
@@ -181,7 +234,11 @@ async function loadDischarge(points) {
   });
 }
 
-getJSON('data/stations.json').then(cfg => { loadTurbidity(cfg.turbidity); loadDischarge(cfg.discharge); })
+getJSON('data/stations.json').then(cfg => {
+  for (const s of cfg.turbidity.filter(s => s.role !== 'reference')) {
+    const b = document.createElement('button'); b.textContent = `${s.river}: ${s.name}`;
+    b.onclick = () => map.setView([s.lat, s.lon], 13); $('spots').appendChild(b);
+  } loadTurbidity(cfg.turbidity); loadDischarge(cfg.discharge); })
   .catch(() => { $('s-turb').textContent = $('s-flow').textContent = 'station list missing'; });
 </script>
 </body>
