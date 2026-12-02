@@ -48,7 +48,9 @@ jobs:
           if [ -n "$BBOX" ]; then ARGS="--bbox=$BBOX"; fi
           if [ -z "$YEARS" ]; then YEARS=$(seq 2019 "$(date +%Y)"); fi
           save() {
-            git add data/cache docs/data
+            mkdir -p data/cache
+            git add --all -- docs/data
+            if [ -n "$(ls -A data/cache)" ]; then git add --all -- data/cache; fi
             git diff --cached --quiet && return 0
             git commit -q -m "$1"
             git pull -q --rebase origin main && git push -q
