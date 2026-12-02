@@ -1,0 +1,31 @@
+name: Published mining footprint
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  convert:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install geopandas
+      - name: Download from Mendeley Data (falls back to data/raw)
+        run: |
+          mkdir -p /tmp/dl
+          curl -fL --retry 3 -o /tmp/dl/footprint.zip \
+            "https://data.mendeley.com/public-api/zip/s4rfcckr39/download/2" \
+            || { echo "::warning::Automatic download failed; using files in data/raw"; rm -f /tmp/dl/footprint.zip; }
+      - run: python pipeline/footprint.py /tmp/dl data/raw
+      - name: Commit overlay
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data/mining_footprint_2019.geojson
+          git diff --cached --quiet || { git commit -q -m "Add published mining footprint overlay"; git pull -q --rebase origin main; git push -q; }

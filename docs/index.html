@@ -32,6 +32,10 @@
   #spots { display:flex; flex-wrap:wrap; gap:5px; margin:6px 0 2px; }
   #spots button { background:#16202c; color:var(--text); border:1px solid var(--line); border-radius:999px; padding:3px 9px; font:inherit; font-size:11px; cursor:pointer; }
   #spots button:hover { border-color:var(--accent); color:var(--accent); }
+  .pix { image-rendering:pixelated; }
+  .sw { display:inline-block; width:10px; height:10px; border-radius:2px; margin:0 3px 0 8px; vertical-align:-1px; }
+  #dist-legend button { margin-top:6px; background:none; border:0; padding:0; color:var(--accent); font:inherit; font-size:11px; cursor:pointer; text-decoration:underline; }
+  #head { max-height:calc(100% - 28px); overflow-y:auto; }
   #divider { position:absolute; top:0; bottom:0; width:4px; margin-left:-2px; background:#fff; z-index:900; cursor:ew-resize; display:none; touch-action:none; box-shadow:0 0 8px rgba(0,0,0,.7); }
   #divider::after { content:"\2194"; position:absolute; top:50%; left:50%; width:34px; height:34px; margin:-17px 0 0 -17px; border-radius:50%; background:#fff; color:#0b1016; font-size:18px; line-height:34px; text-align:center; box-shadow:0 0 8px rgba(0,0,0,.7); }
   #divider span { position:absolute; bottom:34px; background:rgba(11,16,22,.85); color:#fff; padding:3px 10px; border-radius:999px; font-size:13px; font-weight:600; white-space:nowrap; }
@@ -48,6 +52,9 @@
   <label class="row"><input type="checkbox" id="t-turb" checked> River turbidity (Sentinel-2) <span class="status" id="s-turb">loading</span></label>
   <label class="row"><input type="checkbox" id="t-flow" checked> River discharge forecast <span class="status" id="s-flow">loading</span></label>
   <label class="row"><input type="checkbox" id="t-sat"> Latest satellite image <span class="status" id="s-sat"></span></label>
+  <label class="row"><input type="checkbox" id="t-dist" checked> New land disturbance since 2019 <span class="status" id="s-dist">not built yet</span></label>
+  <label class="row"><input type="checkbox" id="t-foot" checked> Mapped mining footprint to 2019 <span class="status" id="s-foot">not built yet</span></label>
+  <div class="legend" id="dist-legend" style="display:none;margin-top:4px;padding-top:8px"></div>
   <label class="row"><input type="checkbox" id="t-cmp" checked> Before / after imagery
     <span class="status"><select id="y-a"></select> vs <select id="y-b"></select></span></label>
   <div class="legend" style="margin-top:6px;padding-top:8px">Jump to a mining-affected river, then drag the white bar:
@@ -163,6 +170,38 @@ function marker(s, color, radius, layer, onClick, tip) {
   const m = L.circleMarker([s.lat, s.lon], { radius, color:'#0b1016', weight:1.5, fillColor:color, fillOpacity:.95 }).addTo(layer);
   m.bindTooltip(tip, { direction:'top' }); m.on('click', onClick);
 }
+
+// --- Land disturbance (pipeline/disturbance.py) and published footprint (pipeline/footprint.py)
+map.createPane('dist').style.zIndex = 270;
+const distLayer = L.layerGroup(), footLayer = L.layerGroup();
+bind('t-dist', distLayer); bind('t-foot', footLayer);
+async function loadDisturbance() {
+  let m; try { m = await getJSON('data/disturbance.json'); } catch { return; }
+  L.imageOverlay('data/disturbance.png?v=' + encodeURIComponent(m.updated), m.bounds, { pane:'dist', opacity:.92, className:'pix' }).addTo(distLayer);
+  $('s-dist').textContent = 'updated ' + m.updated.slice(0, 10);
+  const box = $('dist-legend'); box.style.display = 'block'; box.textContent = 'First year disturbed (patches with ponds):';
+  const sw = (colour, label) => { const s = document.createElement('span'); s.className = 'sw'; s.style.background = colour; box.append(s, label); };
+  box.append(document.createElement('br'));
+  for (const y of m.years) sw(m.colours[y], String(y));
+  box.append(document.createElement('br')); sw(m.other_colour, 'other clearing (no pond)');
+  box.append(document.createElement('br'));
+  const b = document.createElement('button'); b.textContent = 'Show area per year'; box.append(b);
+  b.onclick = () => show('New land disturbance per year', `Vegetated in ${m.baseline}, then bare ground or water. Area inside the monitored box only.`,
+    { type:'bar', data:{ labels:m.stats.map(s => s.year), datasets:[
+        { label:'Likely mining (has ponds)', data:m.stats.map(s => s.likely_mining_ha), backgroundColor:'#ff7a00' },
+        { label:'Other clearing', data:m.stats.map(s => s.other_clearing_ha), backgroundColor:'#78c8ff' } ] },
+      options:{ maintainAspectRatio:false, plugins:{ legend:{ labels:{ boxWidth:10 } } },
+        scales:{ x:{ stacked:true }, y:{ stacked:true, title:{ display:true, text:'hectares' } } } } },
+    'Rule-based detection from Sentinel-2, not yet validated against field data. The latest year is provisional because it cannot be confirmed by a following year.');
+}
+async function loadFootprint() {
+  let g; try { g = await getJSON('data/mining_footprint_2019.geojson'); } catch { return; }
+  L.geoJSON(g, { pane:'dist', renderer:L.canvas({ pane:'dist' }), interactive:false,
+    style:f => ({ color:f.properties.type === 'industrial' ? '#b388ff' : '#ffb300', weight:.6, fillOpacity:.55 }) }).addTo(footLayer);
+  $('s-foot').textContent = 'artisanal / industrial';
+  map.attributionControl.addAttribution('Mining footprint: Barenblitt et al. 2021');
+}
+loadDisturbance(); loadFootprint();
 
 // --- Turbidity: produced by pipeline/turbidity.py (GitHub Actions), stored in data/turbidity.json
 async function loadTurbidity(stations) {

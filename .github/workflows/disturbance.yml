@@ -1,0 +1,56 @@
+name: Land disturbance
+
+on:
+  schedule:
+    - cron: "41 1 5 * *"   # monthly, refreshes the current year
+  workflow_dispatch:
+    inputs:
+      bbox:
+        description: "west,south,east,north (empty = full mining belt). Small test: -1.90,5.85,-1.65,6.05"
+        required: false
+      years:
+        description: "Years to build, space separated (empty = 2019 to this year)"
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: disturbance
+  cancel-in-progress: false
+
+jobs:
+  detect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pipeline/requirements.txt
+      - run: pip install -r pipeline/requirements.txt
+      - run: python tests/test_disturbance.py
+      - name: Build yearly land class maps and change overlay
+        env:
+          BBOX: ${{ github.event.inputs.bbox }}
+          YEARS: ${{ github.event.inputs.years }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          ARGS=""
+          if [ -n "$BBOX" ]; then ARGS="--bbox=$BBOX"; fi
+          if [ -z "$YEARS" ]; then YEARS=$(seq 2019 "$(date +%Y)"); fi
+          save() {
+            git add data/cache docs/data
+            git diff --cached --quiet && return 0
+            git commit -q -m "$1"
+            git pull -q --rebase origin main && git push -q
+          }
+          for Y in $YEARS; do
+            python pipeline/disturbance.py composite --year "$Y" $ARGS
+            save "Land class map $Y"
+          done
+          python pipeline/disturbance.py change $ARGS
+          save "Update land disturbance overlay"
